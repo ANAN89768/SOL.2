@@ -1,0 +1,966 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070912">
+<title>SOL 2.0 | Stellar Intelligence</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+ --bg:#070912;
+ --panel:rgba(17,22,38,.72);
+ --line:rgba(255,255,255,.09);
+ --gold:#ffb52e;
+ --orange:#ff641e;
+ --red:#ff3838;
+ --cyan:#65dfff;
+ --muted:#8991a8;
+ --text:#f4f5fa;
+}
+
+* {box-sizing:border-box;margin:0;padding:0}
+html {scroll-behavior:smooth}
+body {
+ background:var(--bg);
+ color:var(--text);
+ font-family:Inter,Arial,sans-serif;
+ overflow-x:hidden;
+}
+button {font:inherit;cursor:pointer}
+a {text-decoration:none;color:inherit}
+::selection {background:#ff9d3b;color:#111}
+
+/* BACKGROUND */
+
+#stars {
+ position:fixed;inset:0;width:100%;height:100%;
+ pointer-events:none;z-index:-3;
+}
+.ambient {
+ position:fixed;inset:0;z-index:-2;pointer-events:none;
+ background:
+ radial-gradient(ellipse at 50% 35%,#451b102d,transparent 50%),
+ radial-gradient(ellipse at 0% 100%,#153b6630,transparent 40%);
+}
+.noise {
+ position:fixed;inset:0;pointer-events:none;z-index:20;
+ opacity:.025;
+ background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+}
+
+/* LOADING */
+
+#loader {
+ position:fixed;inset:0;z-index:1000;
+ background:#05060b;display:flex;
+ flex-direction:column;justify-content:center;
+ align-items:center;gap:20px;
+ transition:opacity .8s,visibility .8s;
+}
+#loader.hide {opacity:0;visibility:hidden}
+.loader-sun {
+ width:65px;height:65px;border-radius:50%;
+ background:radial-gradient(circle,#fff5a3,#ffb52e,#f34a13);
+ box-shadow:0 0 35px #ff812e,0 0 100px #ff4e2477;
+ animation:pulse 1.5s infinite;
+}
+.loader-title {font:700 16px Orbitron;letter-spacing:7px;color:var(--gold)}
+.loader-line {width:180px;height:2px;background:#222;overflow:hidden}
+.loader-line:after {
+ content:"";display:block;width:40%;height:100%;
+ background:var(--gold);animation:load 1s infinite ease-in-out;
+}
+@keyframes load {from{transform:translateX(-100%)}to{transform:translateX(350%)}}
+
+/* NAVBAR */
+
+.nav {
+ position:fixed;top:0;left:0;width:100%;z-index:100;
+ padding:15px 5%;display:flex;align-items:center;
+ justify-content:space-between;
+ background:#080b16c9;backdrop-filter:blur(22px);
+ border-bottom:1px solid var(--line);
+}
+.brand {display:flex;align-items:center;gap:12px}
+.brand-icon {
+ width:32px;height:32px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#fff3a0,#ff9e21,#e73e10);
+ box-shadow:0 0 20px #ff8b38;
+}
+.brand-name {font:800 18px Orbitron;letter-spacing:3px}
+.brand-name span {color:var(--gold)}
+.nav-links {display:flex;align-items:center;gap:28px}
+.nav-links a {
+ font-size:11px;color:#a5abc0;letter-spacing:1.5px;
+ transition:.3s;
+}
+.nav-links a:hover {color:var(--gold)}
+.nav-right {display:flex;gap:10px;align-items:center}
+.status {
+ font-size:10px;color:#75e6a4;letter-spacing:1px;
+ display:flex;gap:7px;align-items:center;
+}
+.dot {
+ width:7px;height:7px;background:#5be99b;border-radius:50%;
+ box-shadow:0 0 10px #5be99b;animation:pulse 2s infinite;
+}
+.menu-btn {
+ display:none;background:#ffffff0b;border:1px solid var(--line);
+ color:white;border-radius:9px;padding:9px 12px;
+}
+@keyframes pulse {50%{opacity:.6;transform:scale(.96)}}
+
+/* HERO */
+
+.hero {
+ min-height:100vh;position:relative;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;text-align:center;
+ padding:140px 20px 90px;overflow:hidden;
+}
+.hero-grid {
+ position:absolute;inset:0;pointer-events:none;
+ background-image:
+ linear-gradient(#ffffff08 1px,transparent 1px),
+ linear-gradient(90deg,#ffffff08 1px,transparent 1px);
+ background-size:65px 65px;
+ mask-image:linear-gradient(to bottom,transparent,black,transparent);
+}
+.hero-tag {
+ color:var(--gold);font:11px Orbitron;
+ letter-spacing:4px;margin-bottom:35px;
+ border:1px solid #ffb52e38;
+ background:#ffb52e0b;padding:11px 17px;
+ border-radius:30px;
+ animation:fadeUp .8s both;
+}
+.sun-stage {
+ width:min(330px,75vw);aspect-ratio:1;
+ position:relative;margin-bottom:35px;
+ display:grid;place-items:center;
+}
+.sun-core {
+ width:67%;height:67%;border-radius:50%;
+ position:relative;z-index:2;
+ background:
+ radial-gradient(circle at 35% 30%,#fff9c0 0%,#ffe57a 10%,
+ #ffbd35 31%,#ff7a1d 65%,#e33a0d 100%);
+ box-shadow:
+ 0 0 35px #ffb52e,
+ 0 0 75px #ff791c,
+ 0 0 140px #ff4e2280,
+ 0 0 210px #ff501c36;
+ animation:sunPulse 5s ease-in-out infinite;
+ overflow:hidden;
+}
+.sun-texture {
+ position:absolute;inset:-20%;
+ border-radius:50%;
+ opacity:.48;
+ background:
+ repeating-radial-gradient(ellipse at 40% 50%,transparent 0 9px,#fff2a522 10px 12px,transparent 14px 23px),
+ radial-gradient(ellipse at 70% 30%,#fff3a466,transparent 20%),
+ radial-gradient(ellipse at 20% 70%,#c62c0744,transparent 30%);
+ animation:texture 18s linear infinite;
+}
+.sun-flare {
+ position:absolute;width:100%;height:100%;
+ border:2px solid #ff9b3444;border-radius:50%;
+ animation:orbit 14s linear infinite;
+}
+.sun-flare:before,.sun-flare:after {
+ content:"";position:absolute;top:10%;left:12%;
+ width:14px;height:14px;border-radius:50%;
+ background:#ffb52e;box-shadow:0 0 25px #ff8c32;
+}
+.sun-flare:after {top:80%;left:85%;width:8px;height:8px}
+.sun-ring {
+ position:absolute;width:90%;height:90%;
+ border:1px dashed #ffbd3d55;border-radius:50%;
+ animation:orbit 35s linear infinite reverse;
+}
+.sun-halo {
+ position:absolute;width:120%;height:120%;
+ border-radius:50%;
+ background:radial-gradient(circle,#ff8a261c,transparent 67%);
+ animation:pulse 4s infinite;
+}
+@keyframes sunPulse {
+ 50% {transform:scale(1.045);filter:brightness(1.1)}
+}
+@keyframes orbit {to{transform:rotate(360deg)}}
+@keyframes texture {to{transform:rotate(360deg) scale(1.08)}}
+
+.hero h1 {
+ font:900 clamp(52px,10vw,105px) Orbitron;
+ letter-spacing:clamp(5px,2vw,15px);
+ background:linear-gradient(100deg,#fff,#ffe19b,#ff9b2c,#ff571b);
+ color:transparent;background-clip:text;
+ -webkit-background-clip:text;
+ filter:drop-shadow(0 0 25px #ff8d3344);
+ animation:fadeUp 1s .2s both;
+}
+.hero-sub {
+ color:#a9afc2;font:12px Orbitron;
+ letter-spacing:5px;margin-top:13px;
+ animation:fadeUp 1s .35s both;
+}
+.hero-desc {
+ max-width:670px;color:#8d95aa;
+ font-size:14px;line-height:2;margin-top:28px;
+ animation:fadeUp 1s .5s both;
+}
+.hero-actions {display:flex;gap:13px;margin-top:32px;flex-wrap:wrap;justify-content:center}
+.btn {
+ padding:14px 22px;border-radius:9px;
+ font-size:11px;letter-spacing:1.5px;
+ border:1px solid var(--line);transition:.3s;
+}
+.btn-primary {
+ background:linear-gradient(120deg,#ffb52e,#ff6c1b);
+ color:#17100a;border:0;font-weight:800;
+ box-shadow:0 0 25px #ff841e30;
+}
+.btn-primary:hover {transform:translateY(-4px);box-shadow:0 0 40px #ff841e70}
+.btn-secondary {background:#ffffff08;color:#ddd}
+.btn-secondary:hover {border-color:var(--gold);color:var(--gold)}
+.scroll-hint {
+ position:absolute;bottom:28px;color:#606a80;
+ font:10px Orbitron;letter-spacing:3px;
+ animation:float 2s infinite;
+}
+@keyframes float {50%{transform:translateY(7px)}}
+@keyframes fadeUp {
+ from{opacity:0;transform:translateY(25px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+/* GENERAL */
+
+section {padding:100px 7%;scroll-margin-top:75px}
+.section-head {margin-bottom:35px}
+.kicker {font:10px Orbitron;color:var(--gold);letter-spacing:4px;margin-bottom:14px}
+.section-title {font:700 clamp(26px,5vw,43px) Orbitron;letter-spacing:1px}
+.section-desc {color:var(--muted);font-size:13px;line-height:1.9;margin-top:15px;max-width:760px}
+.panel {
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:17px;backdrop-filter:blur(15px);
+ box-shadow:0 15px 60px #0002;
+}
+
+/* DASHBOARD */
+
+.dashboard {
+ display:grid;grid-template-columns:1.5fr 1fr;
+ gap:18px;
+}
+.main-panel {padding:28px}
+.panel-top {display:flex;justify-content:space-between;gap:15px;align-items:center}
+.panel-label {font:11px Orbitron;letter-spacing:2px;color:#c7ccda}
+.mini-status {font-size:9px;color:#72e6a0;letter-spacing:1px}
+.mini-status:before {content:"● ";font-size:8px}
+.temperature {
+ font:700 clamp(35px,6vw,58px) Orbitron;
+ color:var(--gold);margin:30px 0 7px;
+ text-shadow:0 0 25px #ffb52e40;
+}
+.unit {font-size:11px;color:#828ba2}
+.meter {height:5px;background:#ffffff0d;border-radius:10px;margin-top:25px;overflow:hidden}
+.meter-fill {
+ height:100%;width:72%;
+ background:linear-gradient(90deg,#ff5a17,#ffc044);
+ border-radius:10px;
+ box-shadow:0 0 12px #ff8b30;
+ animation:meter 3s ease-in-out infinite alternate;
+}
+@keyframes meter {to{width:79%}}
+.metrics {
+ display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.metric {padding:20px}
+.metric small {color:#8790a6;font-size:10px;letter-spacing:1px}
+.metric strong {display:block;font:600 23px Orbitron;color:#f7c76e;margin-top:12px}
+.metric p {font-size:10px;color:#69738b;margin-top:7px}
+
+/* INFO CARDS */
+
+.cards {display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.info-card {
+ padding:25px;position:relative;overflow:hidden;
+ transition:transform .35s,border-color .35s,background .35s;
+ cursor:pointer;min-height:215px;
+}
+.info-card:before {
+ content:"";position:absolute;width:130px;height:130px;
+ right:-60px;bottom:-65px;border-radius:50%;
+ background:radial-gradient(circle,#ff9f2520,transparent 70%);
+ transition:.5s;
+}
+.info-card:hover {
+ transform:translateY(-8px);
+ border-color:#ffb52e55;background:#202237cc;
+}
+.info-card:hover:before {transform:scale(2)}
+.card-icon {font-size:29px;margin-bottom:22px}
+.info-card h3 {font:600 15px Orbitron;color:#ffd17b;margin-bottom:12px}
+.info-card p {font-size:12px;color:#929bb0;line-height:1.9}
+.card-more {display:block;margin-top:18px;font-size:10px;color:var(--gold);letter-spacing:1px}
+
+/* STATEMENT */
+
+.statement {
+ padding:32px;border:1px solid #ffb52e35;
+ background:linear-gradient(130deg,#ff9f160e,#151a2cbb);
+ border-radius:16px;
+ font-size:15px;line-height:2.2;color:#bdc3d2;
+ position:relative;overflow:hidden;
+}
+.statement:after {
+ content:"SOL";position:absolute;right:10px;bottom:-35px;
+ font:900 110px Orbitron;color:#ffffff04;
+}
+.highlight {color:#ffd078;font-weight:700}
+
+/* FUSION */
+
+.fusion-flow {
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:12px;margin-top:35px;
+}
+.fusion-step {
+ padding:25px 12px;text-align:center;
+ position:relative;
+}
+.fusion-step .number {font:11px Orbitron;color:var(--orange)}
+.fusion-step .symbol {font-size:28px;margin:15px 0}
+.fusion-step h3 {font:12px Orbitron;color:#ffd17b}
+.fusion-step p {font-size:11px;color:#858da1;line-height:1.8;margin-top:12px}
+
+/* INTERACTIVE SIMULATOR */
+
+.simulator {padding:30px;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+.sim-display {
+ min-height:240px;display:grid;place-items:center;
+ background:radial-gradient(circle,#ff7e1c14,transparent 70%);
+}
+.sim-sun {
+ width:135px;height:135px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#fff4ae,#ffc33b,#f45b11 75%);
+ box-shadow:0 0 30px #ffad38,0 0 75px #ff591d;
+ position:relative;transition:.4s;
+}
+.sim-sun.active {animation:flare 1s ease-in-out infinite alternate}
+@keyframes flare {
+ to {transform:scale(1.15);filter:brightness(1.6);box-shadow:0 0 60px #fff1a0,0 0 150px #ff541d}
+}
+.sim-controls h3 {font:14px Orbitron;color:var(--gold)}
+.sim-controls p {font-size:12px;color:#8c95a9;line-height:1.8;margin:15px 0}
+.sim-output {
+ margin-top:20px;padding:15px;background:#ffffff08;
+ border-radius:9px;color:#9ba6ba;font-size:11px;line-height:1.8;
+}
+.sim-button {
+ padding:13px 18px;background:linear-gradient(120deg,#ffb52e,#ff671b);
+ color:#15100a;border:0;border-radius:8px;font-weight:800;
+ font-size:10px;letter-spacing:1px;transition:.3s;
+}
+.sim-button:hover {transform:scale(1.04);box-shadow:0 0 25px #ff7d3270}
+
+/* ORBIT SYSTEM */
+
+.orbit-panel {
+ min-height:400px;display:grid;place-items:center;overflow:hidden;
+ position:relative;
+}
+.orbit-system {width:300px;height:300px;position:relative}
+.orbit-sun {
+ position:absolute;width:65px;height:65px;left:50%;top:50%;
+ transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(circle,#fff2a4,#ffb72d,#ef4812);
+ box-shadow:0 0 35px #ff8a27,0 0 70px #ff681d66;
+}
+.orbit-path {
+ position:absolute;top:50%;left:50%;
+ border:1px solid #ffffff20;border-radius:50%;
+ transform:translate(-50%,-50%);
+}
+.path1 {width:125px;height:125px}
+.path2 {width:205px;height:205px}
+.path3 {width:290px;height:290px}
+.planet {
+ position:absolute;top:50%;left:50%;
+ border-radius:50%;transform:translate(-50%,-50%);
+}
+.planet-wrap {
+ position:absolute;inset:0;
+ animation:orbit 8s linear infinite;
+}
+.planet-wrap.two {animation-duration:15s}
+.planet-wrap.three {animation-duration:25s}
+.p1 {width:10px;height:10px;background:#aaa;top:0;left:50%;box-shadow:0 0 8px #fff}
+.p2 {width:15px;height:15px;background:#60a9ce;top:0;left:50%;box-shadow:0 0 10px #4db5e9}
+.p3 {width:18px;height:18px;background:#d29a6b;top:0;left:50%;box-shadow:0 0 10px #d29a6b}
+
+/* TIMELINE */
+
+.timeline {border-left:1px solid #ffb52e55;margin-left:10px;padding-left:30px}
+.event {position:relative;padding:0 0 35px}
+.event:before {
+ content:"";position:absolute;left:-36px;top:3px;
+ width:10px;height:10px;border-radius:50%;
+ background:var(--gold);box-shadow:0 0 14px var(--orange);
+}
+.event h3 {font:12px Orbitron;color:#ffd17b}
+.event p {font-size:12px;color:#929bb0;line-height:1.9;margin-top:10px}
+
+/* FOOTER */
+
+footer {
+ padding:50px 7%;border-top:1px solid var(--line);
+ display:flex;justify-content:space-between;gap:25px;flex-wrap:wrap;
+ color:#737e94;font-size:11px;line-height:2;
+}
+footer strong {font:700 15px Orbitron;color:var(--gold);letter-spacing:3px}
+
+/* MODAL */
+
+#modal {
+ position:fixed;inset:0;z-index:200;
+ background:#000b;backdrop-filter:blur(10px);
+ display:none;place-items:center;padding:20px;
+}
+#modal.show {display:grid;animation:fadeUp .25s}
+.modal-content {
+ width:min(500px,100%);padding:30px;
+ background:#111729;border:1px solid #ffb52e44;
+ border-radius:17px;position:relative;
+}
+.modal-content h2 {font:600 20px Orbitron;color:var(--gold)}
+.modal-content p {font-size:13px;color:#aab2c4;line-height:2;margin-top:20px}
+.close {
+ position:absolute;right:18px;top:15px;
+ background:none;border:0;color:white;font-size:23px;
+}
+
+/* REVEALS */
+
+.reveal {
+ opacity:0;transform:translateY(30px);
+ transition:opacity .8s,transform .8s;
+}
+.reveal.visible {opacity:1;transform:translateY(0)}
+.progress {
+ position:fixed;top:0;left:0;height:2px;
+ background:linear-gradient(90deg,#ff571b,#ffd15a);
+ width:0;z-index:300;box-shadow:0 0 12px #ff9d2f;
+}
+
+/* MOBILE */
+
+@media(max-width:800px) {
+ .nav-links {
+  display:none;position:absolute;top:65px;left:0;width:100%;
+  padding:25px;background:#0a0e1a;flex-direction:column;
+  border-bottom:1px solid var(--line);
+ }
+ .nav-links.open {display:flex}
+ .menu-btn {display:block}
+ .status {display:none}
+ .dashboard {grid-template-columns:1fr}
+ .cards {grid-template-columns:repeat(2,1fr)}
+ .simulator {grid-template-columns:1fr}
+ .fusion-flow {grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px) {
+ section {padding:75px 5%}
+ .cards {grid-template-columns:1fr}
+ .hero-sub {font-size:9px;letter-spacing:3px}
+ .statement {padding:22px;font-size:13px}
+ .main-panel {padding:22px}
+ .metric {padding:15px}
+ .metric strong {font-size:19px}
+ .fusion-flow {gap:8px}
+ .fusion-step {padding:18px 8px}
+ footer {flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loader">
+ <div class="loader-sun"></div>
+ <div class="loader-title">SOL 2.0</div>
+ <div class="loader-line"></div>
+ <div style="font:9px Orbitron;color:#737e94;letter-spacing:3px">INITIALIZING STELLAR INTERFACE</div>
+</div>
+
+<canvas id="stars"></canvas>
+<div class="ambient"></div>
+<div class="noise"></div>
+<div class="progress" id="progress"></div>
+
+<nav class="nav">
+ <a href="#" class="brand">
+  <div class="brand-icon"></div>
+  <div class="brand-name">SOL<span>.</span>2</div>
+ </a>
+
+ <div class="nav-links" id="navLinks">
+  <a href="#dashboard">DASHBOARD</a>
+  <a href="#science">SCIENCE</a>
+  <a href="#fusion">FUSION</a>
+  <a href="#system">SOLAR SYSTEM</a>
+  <a href="#simulator">SIMULATOR</a>
+ </div>
+
+ <div class="nav-right">
+  <div class="status"><span class="dot"></span> SYSTEM ONLINE</div>
+  <button class="menu-btn" id="menuBtn">☰</button>
+ </div>
+</nav>
+
+<header class="hero">
+ <div class="hero-grid"></div>
+
+ <div class="hero-tag">✦ STELLAR INTELLIGENCE DIVISION</div>
+
+ <div class="sun-stage">
+  <div class="sun-halo"></div>
+  <div class="sun-ring"></div>
+  <div class="sun-flare"></div>
+  <div class="sun-core"><div class="sun-texture"></div></div>
+ </div>
+
+ <h1>THE SUN</h1>
+ <div class="hero-sub">AN ASTROPHYSICAL MASTERPIECE</div>
+
+ <p class="hero-desc">
+  An immense gravitationally confined stellar body,
+  sustained by nuclear fusion and radiating extraordinary
+  quantities of energy throughout its surrounding heliosphere.
+ </p>
+
+ <div class="hero-actions">
+  <a class="btn btn-primary" href="#science">EXPLORE SCIENCE ↗</a>
+  <a class="btn btn-secondary" href="#dashboard">OPEN TELEMETRY</a>
+ </div>
+
+ <div class="scroll-hint">SCROLL TO EXPLORE ↓</div>
+</header>
+
+<!-- DASHBOARD -->
+
+<section id="dashboard">
+ <div class="section-head reveal">
+  <div class="kicker">01 / STELLAR TELEMETRY</div>
+  <div class="section-title">Solar Monitoring Center</div>
+  <p class="section-desc">Reference data and educational indicators for our central star. Decorative dashboard values are illustrative, not live spacecraft measurements.</p>
+ </div>
+
+ <div class="dashboard reveal">
+  <div class="panel main-panel">
+   <div class="panel-top">
+    <div class="panel-label">PHOTOSPHERE TEMPERATURE</div>
+    <div class="mini-status">REFERENCE DATA</div>
+   </div>
+   <div class="temperature" id="temperature">5,500</div>
+   <div class="unit">KELVIN APPROX. · SURFACE</div>
+   <div class="meter"><div class="meter-fill"></div></div>
+   <div style="display:flex;justify-content:space-between;margin-top:12px;color:#778198;font-size:10px">
+    <span>STELLAR THERMAL PROFILE</span><span>EDUCATIONAL DISPLAY</span>
+   </div>
+  </div>
+
+  <div class="metrics">
+   <div class="panel metric">
+    <small>AGE</small>
+    <strong>4.6B</strong>
+    <p>YEARS</p>
+   </div>
+   <div class="panel metric">
+    <small>DIAMETER</small>
+    <strong>1.39M</strong>
+    <p>KILOMETERS</p>
+   </div>
+   <div class="panel metric">
+    <small>CORE TEMP.</small>
+    <strong>15M°</strong>
+    <p>KELVIN APPROX.</p>
+   </div>
+   <div class="panel metric">
+    <small>EARTH DISTANCE</small>
+    <strong>150M</strong>
+    <p>KILOMETERS APPROX.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- SCIENCE -->
+
+<section id="science">
+ <div class="section-head reveal">
+  <div class="kicker">02 / ASTROPHYSICAL STRUCTURE</div>
+  <div class="section-title">Anatomy of a Star</div>
+  <p class="section-desc">Explore the physical processes and components that define the Sun as a main-sequence star.</p>
+ </div>
+
+ <div class="cards">
+  <article class="panel info-card reveal" data-title="Plasma Composition" data-description="The Sun consists predominantly of hydrogen and helium. Its extreme temperature strips electrons from atoms, creating an electrically charged plasma that interacts with magnetic fields.">
+   <div class="card-icon">⚛️</div>
+   <h3>Plasma Composition</h3>
+   <p>Ionized hydrogen and helium form the primary constituents of the solar interior.</p>
+   <span class="card-more">EXPLORE DETAILS ↗</span>
+  </article>
+
+  <article class="panel info-card reveal" data-title="Gravitational Confinement" data-description="The Sun's immense gravitational attraction compresses its interior. The inward pull is balanced by pressure generated by the hot plasma and energy transport processes.">
+   <div class="card-icon">🌀</div>
+   <h3>Gravity</h3>
+   <p>Self-gravity maintains the Sun's enormous structure and confines its stellar material.</p>
+   <span class="card-more">EXPLORE DETAILS ↗</span>
+  </article>
+
+  <article class="panel info-card reveal" data-title="Nuclear Fusion" data-description="In the solar core, the proton-proton chain converts hydrogen into helium. A small fraction of the original mass becomes energy, in accordance with E = mc².">
+   <div class="card-icon">☢️</div>
+   <h3>Nuclear Fusion</h3>
+   <p>Hydrogen nuclei undergo nuclear reactions that produce helium and release energy.</p>
+   <span class="card-more">EXPLORE DETAILS ↗</span>
+  </article>
+
+  <article class="panel info-card reveal" data-title="Solar Magnetic Fields" data-description="The Sun's magnetic field is generated by the motion of electrically conducting plasma. Magnetic activity produces sunspots, flares, and coronal mass ejections.">
+   <div class="card-icon">🧲</div>
+   <h3>Magnetic Activity</h3>
+   <p>Complex magnetic fields drive many of the Sun's dynamic surface and atmospheric phenomena.</p>
+   <span class="card-more">EXPLORE DETAILS ↗</span>
+  </article>
+
+  <article class="panel info-card reveal" data-title="Solar Radiation" data-description="Energy produced in the solar core gradually travels outward and eventually leaves the photosphere as electromagnetic radiation, including visible light and infrared radiation.">
+   <div class="card-icon">☀️</div>
+   <h3>Electromagnetic Radiation</h3>
+   <p>Solar energy travels across space in the form of electromagnetic waves.</p>
+   <span class="card-more">EXPLORE DETAILS ↗</span>
+  </article>
+
+  <article class="panel info-card reveal" data-title="Heliosphere" data-description="The solar wind flows outward and forms the heliosphere, a vast region in interstellar space shaped by the Sun's particles and magnetic field.">
+   <div class="card-icon">🌌</div>
+   <h3>Heliosphere</h3>
+   <p>A vast region of space influenced by solar wind and the Sun's magnetic field.</p>
+   <span class="card-more">EXPLORE DETAILS ↗</span>
+  </article>
+ </div>
+</section>
+
+<!-- STATEMENT -->
+
+<section>
+ <div class="section-head reveal">
+  <div class="kicker">03 / SCIENTIFIC DEFINITION</div>
+  <div class="section-title">The Stellar Description</div>
+ </div>
+
+ <div class="statement reveal">
+  The Sun is an immense, gravitationally confined,
+  self-luminous astrophysical spheroid composed predominantly
+  of <span class="highlight">ionized hydrogen and helium plasma</span>,
+  wherein extreme thermodynamic conditions facilitate sustained
+  <span class="highlight">thermonuclear fusion</span> through which
+  hydrogen nuclei undergo nucleosynthesis into helium,
+  releasing prodigious quantities of electromagnetic radiation
+  and energetic particles that propagate throughout the heliosphere,
+  governing planetary climates, influencing magnetospheric
+  interactions, and sustaining the fundamental energetic
+  equilibrium upon which the habitability of Earth ultimately depends.
+ </div>
+</section>
+
+<!-- FUSION -->
+
+<section id="fusion">
+ <div class="section-head reveal">
+  <div class="kicker">04 / ENERGY GENERATION</div>
+  <div class="section-title">The Fusion Mechanism</div>
+  <p class="section-desc">The proton-proton chain is the dominant energy-producing process in the Sun's core.</p>
+ </div>
+
+ <div class="fusion-flow reveal">
+  <div class="panel fusion-step">
+   <div class="number">STAGE 01</div>
+   <div class="symbol">⚛️</div>
+   <h3>HYDROGEN</h3>
+   <p>Protons participate in nuclear reactions under extreme core conditions.</p>
+  </div>
+  <div class="panel fusion-step">
+   <div class="number">STAGE 02</div>
+   <div class="symbol">🔥</div>
+   <h3>FUSION</h3>
+   <p>The proton-proton chain produces intermediate nuclei and particles.</p>
+  </div>
+  <div class="panel fusion-step">
+   <div class="number">STAGE 03</div>
+   <div class="symbol">🧬</div>
+   <h3>HELIUM</h3>
+   <p>Helium-4 nuclei are produced through the overall reaction sequence.</p>
+  </div>
+  <div class="panel fusion-step">
+   <div class="number">STAGE 04</div>
+   <div class="symbol">✨</div>
+   <h3>ENERGY</h3>
+   <p>Energy is released and ultimately transported outward from the star.</p>
+  </div>
+ </div>
+
+ <div class="statement reveal" style="margin-top:25px;text-align:center">
+  MASS–ENERGY EQUIVALENCE
+  <div style="font:700 clamp(30px,6vw,55px) Orbitron;color:#ffd078;margin-top:15px">E = mc²</div>
+  <p style="font-size:12px;color:#929bb0;margin-top:12px">Energy equals mass multiplied by the square of the speed of light.</p>
+ </div>
+</section>
+
+<!-- SOLAR SYSTEM -->
+
+<section id="system">
+ <div class="section-head reveal">
+  <div class="kicker">05 / PLANETARY ENVIRONMENT</div>
+  <div class="section-title">Our Solar Neighborhood</div>
+  <p class="section-desc">A simplified animated orbital illustration. Planet sizes and distances are not to scale.</p>
+ </div>
+
+ <div class="panel orbit-panel reveal">
+  <div class="orbit-system">
+   <div class="orbit-sun"></div>
+   <div class="orbit-path path1"></div>
+   <div class="orbit-path path2"></div>
+   <div class="orbit-path path3"></div>
+   <div class="planet-wrap">
+    <div class="planet p1"></div>
+   </div>
+   <div class="planet-wrap two">
+    <div class="planet p2"></div>
+   </div>
+   <div class="planet-wrap three">
+    <div class="planet p3"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- SIMULATOR -->
+
+<section id="simulator">
+ <div class="section-head reveal">
+  <div class="kicker">06 / INTERACTIVE EXPERIMENT</div>
+  <div class="section-title">Solar Activity Simulator</div>
+  <p class="section-desc">Trigger a visual solar flare effect. This is a fictional animation, not a physical prediction or live solar observation.</p>
+ </div>
+
+ <div class="panel simulator reveal">
+  <div class="sim-display">
+   <div class="sim-sun" id="simSun"></div>
+  </div>
+  <div class="sim-controls">
+   <h3>FLARE GENERATOR</h3>
+   <p>Initiate a simulated stellar flare and observe the animated visual response.</p>
+   <button class="sim-button" id="flareBtn">⚡ INITIATE SOLAR FLARE</button>
+   <div class="sim-output" id="simOutput">
+    SYSTEM READY<br>
+    Awaiting user interaction...
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- TIMELINE -->
+
+<section>
+ <div class="section-head reveal">
+  <div class="kicker">07 / STELLAR EVOLUTION</div>
+  <div class="section-title">The Sun's Lifecycle</div>
+ </div>
+
+ <div class="panel" style="padding:35px">
+  <div class="timeline reveal">
+   <div class="event">
+    <h3>FORMATION — APPROX. 4.6 BILLION YEARS AGO</h3>
+    <p>The Sun formed from a collapsing region of a molecular cloud of gas and dust.</p>
+   </div>
+   <div class="event">
+    <h3>MAIN-SEQUENCE PHASE — PRESENT</h3>
+    <p>The Sun currently generates energy primarily through hydrogen fusion in its core.</p>
+   </div>
+   <div class="event">
+    <h3>RED GIANT PHASE — FUTURE</h3>
+    <p>After core hydrogen depletion, the Sun will expand into a red giant.</p>
+   </div>
+   <div class="event">
+    <h3>WHITE DWARF — DISTANT FUTURE</h3>
+    <p>The Sun will eventually leave behind a dense white dwarf remnant.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer>
+ <div>
+  <strong>SOL / 2.0</strong><br>
+  STELLAR INTELLIGENCE DIVISION
+ </div>
+ <div>
+  AN EDUCATIONAL EXPLORATION OF ASTROPHYSICS<br>
+  DESIGNED FOR SCIENTIFIC CURIOSITY
+ </div>
+ <div>© 2026 · SOL SYSTEMS</div>
+</footer>
+
+<!-- DETAIL MODAL -->
+
+<div id="modal">
+ <div class="modal-content">
+  <button class="close" id="closeModal">×</button>
+  <h2 id="modalTitle">TITLE</h2>
+  <p id="modalText">Description</p>
+ </div>
+</div>
+
+<script>
+/* LOADING SCREEN */
+
+window.addEventListener("load",()=>{
+ setTimeout(()=>{
+  document.getElementById("loader").classList.add("hide");
+ },1100);
+});
+
+/* STARFIELD */
+
+const canvas=document.getElementById("stars");
+const ctx=canvas.getContext("2d");
+let stars=[];
+
+function resizeStars(){
+ canvas.width=innerWidth*devicePixelRatio;
+ canvas.height=innerHeight*devicePixelRatio;
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+
+ stars=Array.from({length:Math.min(180,Math.floor(innerWidth/5))},()=>({
+  x:Math.random()*innerWidth,
+  y:Math.random()*innerHeight,
+  r:Math.random()*1.4+.2,
+  speed:Math.random()*.25+.05,
+  alpha:Math.random()*.7+.2
+ }));
+}
+
+function drawStars(){
+ ctx.clearRect(0,0,innerWidth,innerHeight);
+ stars.forEach(s=>{
+  s.y-=s.speed;
+  if(s.y<0){s.y=innerHeight;s.x=Math.random()*innerWidth}
+  ctx.globalAlpha=s.alpha*(.65+.35*Math.sin(Date.now()*.001+s.x));
+  ctx.fillStyle="#fff";
+  ctx.beginPath();
+  ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+  ctx.fill();
+ });
+ ctx.globalAlpha=1;
+ requestAnimationFrame(drawStars);
+}
+
+resizeStars();
+drawStars();
+addEventListener("resize",resizeStars);
+
+/* MOBILE MENU */
+
+const menuBtn=document.getElementById("menuBtn");
+const navLinks=document.getElementById("navLinks");
+
+menuBtn.addEventListener("click",()=>{
+ navLinks.classList.toggle("open");
+ menuBtn.textContent=navLinks.classList.contains("open")?"✕":"☰";
+});
+
+navLinks.querySelectorAll("a").forEach(a=>{
+ a.addEventListener("click",()=>{
+  navLinks.classList.remove("open");
+  menuBtn.textContent="☰";
+ });
+});
+
+/* SCROLL PROGRESS */
+
+addEventListener("scroll",()=>{
+ const max=document.documentElement.scrollHeight-innerHeight;
+ const percent=max>0?scrollY/max*100:0;
+ document.getElementById("progress").style.width=percent+"%";
+});
+
+/* SCROLL REVEAL */
+
+const observer=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{
+  if(entry.isIntersecting){
+   entry.target.classList.add("visible");
+   observer.unobserve(entry.target);
+  }
+ });
+},{threshold:.12});
+
+document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
+
+/* INFORMATION MODALS */
+
+const modal=document.getElementById("modal");
+
+document.querySelectorAll(".info-card").forEach(card=>{
+ card.addEventListener("click",()=>{
+  document.getElementById("modalTitle").textContent=card.dataset.title;
+  document.getElementById("modalText").textContent=card.dataset.description;
+  modal.classList.add("show");
+ });
+});
+
+function closeModal(){modal.classList.remove("show")}
+document.getElementById("closeModal").addEventListener("click",closeModal);
+modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+
+/* SOLAR FLARE SIMULATOR */
+
+const simSun=document.getElementById("simSun");
+const flareBtn=document.getElementById("flareBtn");
+const simOutput=document.getElementById("simOutput");
+
+let flareActive=false;
+
+flareBtn.addEventListener("click",()=>{
+ if(flareActive)return;
+ flareActive=true;
+
+ simSun.classList.add("active");
+ flareBtn.textContent="FLARE IN PROGRESS...";
+ simOutput.innerHTML="SIMULATION ACTIVE<br>Visual stellar eruption initiated.<br>Energy event: ILLUSTRATIVE ONLY";
+
+ setTimeout(()=>{
+  simSun.classList.remove("active");
+  flareBtn.textContent="⚡ INITIATE SOLAR FLARE";
+  simOutput.innerHTML="SIMULATION COMPLETE<br>Stellar visual returned to baseline.<br>System ready.";
+  flareActive=false;
+ },3500);
+});
+
+/* KEYBOARD SHORTCUTS */
+
+document.addEventListener("keydown",e=>{
+ if(e.key.toLowerCase()==="f" && !e.repeat && !modal.classList.contains("show")){
+  flareBtn.click();
+ }
+});
+</script>
+
+</body>
+</html>
